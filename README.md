@@ -135,6 +135,16 @@ You can choose to install any of the plugins listed below or you could choose to
 npm install @solana-agent-kit/plugin-token @solana-agent-kit/plugin-nft @solana-agent-kit/plugin-defi @solana-agent-kit/plugin-misc @solana-agent-kit/plugin-blinks
 ```
 
+### Community plugins
+
+Plugins built and maintained outside this repo. They load with the same `.use()` call.
+
+- **FLUX pre-buy safety check** ([`flowfi-solana-agent-kit`](https://www.npmjs.com/package/flowfi-solana-agent-kit), [source](https://github.com/flowfiengine/flowfi-public/tree/main/sdk/solana-agent-kit)): asks FLUX (by FlowFi) for GO, CAUTION or STOP before a buy, with the reasons: price impact and pool depth at that size, mint and freeze authority, holder concentration. Adds a `FLUX_CHECK_TRADE` action. With `guardTrades: true` it wraps the token plugin's `trade` method and `TRADE` action so only a cleared buy is sent. Read only, it never signs.
+
+```bash
+npm install flowfi-solana-agent-kit
+```
+
 ## Quick Start
 
 Initializing the wallet interface and agent with plugins:
