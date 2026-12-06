@@ -130,9 +130,10 @@ You can choose to install any of the plugins listed below or you could choose to
 3. DeFi plugin (`@solana-agent-kit/plugin-defi`): DeFi operations for Solana protocols such as staking, lending, borrowing, and spot and perpetual trading.
 4. Misc plugin (`@solana-agent-kit/plugin-misc`): Miscellaneous operations such as airdrops, price feeds, coingecko token information, and domain registration.
 5. Blinks plugin (`@solana-agent-kit/plugin-blinks`): Blinks operations for Solana protocols such as arcade games and more soon to come.
+6. Sendoff plugin (`@solana-agent-kit/plugin-sendoff`): Launch, buy, and sell Solana memecoins on the Sendoff token launchpad. Actions return unsigned transactions only (you sign and submit). Creators earn 0.6% of every trade; LP locks at graduation.
 
 ```bash
-npm install @solana-agent-kit/plugin-token @solana-agent-kit/plugin-nft @solana-agent-kit/plugin-defi @solana-agent-kit/plugin-misc @solana-agent-kit/plugin-blinks
+npm install @solana-agent-kit/plugin-token @solana-agent-kit/plugin-nft @solana-agent-kit/plugin-defi @solana-agent-kit/plugin-misc @solana-agent-kit/plugin-blinks @solana-agent-kit/plugin-sendoff
 ```
 
 ## Quick Start
@@ -146,6 +147,7 @@ import NFTPlugin from "@solana-agent-kit/plugin-nft";
 import DefiPlugin from "@solana-agent-kit/plugin-defi";
 import MiscPlugin from "@solana-agent-kit/plugin-misc";
 import BlinksPlugin from "@solana-agent-kit/plugin-blinks";
+import SendoffPlugin from "@solana-agent-kit/plugin-sendoff";
 
 const keyPair = Keypair.fromSecretKey(bs58.decode("YOUR_SECRET_KEY"))
 const wallet = new KeypairWallet(keyPair)
@@ -162,7 +164,8 @@ const agent = new SolanaAgentKit(
   .use(NFTPlugin)
   .use(DefiPlugin)
   .use(MiscPlugin)
-  .use(BlinksPlugin);
+  .use(BlinksPlugin)
+  .use(SendoffPlugin);
 
 // Create LangChain tools
 const tools = createVercelAITools(agent, agent.actions);
