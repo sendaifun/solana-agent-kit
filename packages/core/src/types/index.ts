@@ -28,6 +28,9 @@ export interface Config {
   ALCHEMY_NOTIFY_AUTH_TOKEN?: string;
   ALCHEMY_SOLANA_NETWORK?: string;
   ALCHEMY_SOLANA_GRPC_URL?: string;
+  HOLOSOL_BASE_URL?: string;
+  HOLOSOL_FTL_URL?: string;
+  HOLOSOL_SESSION_TOKEN?: string;
   ELFA_AI_API_KEY?: string;
   COINGECKO_PRO_API_KEY?: string;
   COINGECKO_DEMO_API_KEY?: string;

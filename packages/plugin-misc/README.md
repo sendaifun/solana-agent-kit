@@ -42,6 +42,15 @@ These tools are additive to the existing Helius and RPC provider integrations an
 - `alchemyVerifyWebhookSignature` - Verify Alchemy webhook signatures.
 - `getAlchemySolanaEndpointInfo` - Get RPC, WebSocket, gRPC, and x402 reference endpoint templates.
 
+### Holosol SuperRPC & FTL Composer
+Zero-key Solana + 13-chain EVM JSON-RPC via x402 v2 (`https://holosol.xyz`) and hosted Solana 37-DEX Streamable HTTP MCP (`https://ftl.holosol.xyz/mcp`).
+
+- `getHolosolRpcUrl` - Resolve the Holosol RPC URL for Solana or any of 13 EVM chains (with optional Zero-SDK `/s/<token>` session).
+- `holosolRpcRequest` - Call Solana or EVM JSON-RPC without API keys (returns live result or x402 v2 payment quote on HTTP 402).
+- `holosolGetPricing` - Fetch live dynamic x402 v2 pricing and supported chains.
+- `holosolClaimSession` - Claim a confirmed on-chain deposit into a reusable multi-chain `/s/<token>` session URL.
+- `holosolFtlMcpCall` - Invoke a tool on the hosted FTL Composer MCP server (`https://ftl.holosol.xyz/mcp`).
+
 ### Messari
 - `askMessariAi` - Ask a question to Messari AI.
 
