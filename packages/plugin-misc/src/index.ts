@@ -36,6 +36,12 @@ import alchemyReplaceWebhookAddressesAction from "./alchemy/actions/replaceWebho
 import alchemySolanaRpcRequestAction from "./alchemy/actions/rpcRequest";
 import alchemyUpdateWebhookAddressesAction from "./alchemy/actions/updateWebhookAddresses";
 
+// holosol
+import holosolClaimSessionAction from "./holosol/actions/claimSession";
+import holosolFtlMcpCallAction from "./holosol/actions/ftlMcpCall";
+import holosolGetPricingAction from "./holosol/actions/getPricing";
+import holosolRpcRequestAction from "./holosol/actions/rpcRequest";
+
 import getAllRegisteredAllDomainsAction from "./sns/actions/getAllRegisteredAllDomains";
 import getMainAllDomainsDomainAction from "./sns/actions/getMainAllDomainsDomain";
 import getPrimaryDomainAction from "./sns/actions/getPrimaryDomain";
@@ -139,6 +145,13 @@ import {
   parseTransaction,
   sendTransactionWithPriorityFee,
 } from "./helius/tools";
+import {
+  getHolosolRpcUrl,
+  holosolClaimSession,
+  holosolFtlMcpCall,
+  holosolGetPricing,
+  holosolRpcRequest,
+} from "./holosol/tools";
 import { askMessariAi } from "./messari/tools";
 import {
   getAllRegisteredAllDomains,
@@ -250,6 +263,11 @@ const MiscPlugin = {
     getAlchemySolanaGrpcUrl,
     getAlchemyX402SolanaRpcUrl,
     getAlchemySolanaEndpointInfo,
+    getHolosolRpcUrl,
+    holosolRpcRequest,
+    holosolGetPricing,
+    holosolClaimSession,
+    holosolFtlMcpCall,
     resolveSolDomain,
     registerDomain,
     getAllRegisteredAllDomains,
@@ -329,6 +347,10 @@ const MiscPlugin = {
     alchemyListWebhooksAction,
     alchemyUpdateWebhookAddressesAction,
     alchemyReplaceWebhookAddressesAction,
+    holosolRpcRequestAction,
+    holosolGetPricingAction,
+    holosolClaimSessionAction,
+    holosolFtlMcpCallAction,
     resolveSolDomainAction,
     registerDomainAction,
     getPrimaryDomainAction,
