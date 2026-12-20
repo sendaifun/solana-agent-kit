@@ -24,6 +24,7 @@ This directory contains a collection of examples demonstrating various implement
 - **[orbofi-personality-engine](misc/orbofi-personality-engine)** - Example using OrboFi personality engine
 - **[agent-kit-langgraph](misc/agent-kit-langgraph)** - Integration with LangGraph for agent workflows
 - **[privy-server-wallet-agent](misc/privy-server-wallet-agent)** - Example of a server wallet agent using Privy
+- **[agrid-x402-security-gate](misc/agrid-x402-security-gate)** - Pre-flight prompt-injection & AST security guardrails paid via Solana USDC (x402 v2)
 
 ### Social
 - **[discord-bot-starter](social/discord-bot-starter)** - Starter template for building Discord bots with Agent Kit
