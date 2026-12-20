@@ -4,6 +4,10 @@ This plugin provides a set of tools and actions to interact with, create and tra
 
 ## Tools Available
 
+### AGIChainAI
+- `checkTokenSafetyAgiChainAi` - Check a token before buying: authorities, Token-2022 traps, holder concentration, liquidity, age and a live Jupiter buy-then-sell round trip (SAFE / CAUTION / DANGER / UNVERIFIED)
+- `guardedTrade` - Buy or sell through Jupiter only after the token passes the check; the transaction is verified (fee payer, allowed programs) before signing
+
 ### Dexscreener
 - `getTokenDataByAddress` - Get token data using a token's mint address
 - `getTokenAddressFromTicker` - Get a token's mint address using its ticker symbol

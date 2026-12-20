@@ -35,6 +35,10 @@ import launchPumpfunTokenAction from "./pumpfun/actions/launchPumpfunToken";
 // pyth
 import pythFetchPriceAction from "./pyth/actions/pythFetchPrice";
 
+import guardedTradeAction from "./agichainai/actions/guardedTrade";
+// agichainai
+import agiChainAiTokenCheckAction from "./agichainai/actions/tokenCheck";
+import { checkTokenSafetyAgiChainAi, guardedTrade } from "./agichainai/tools";
 // rugcheck
 import rugcheckAction from "./rugcheck/actions/rugcheck";
 
@@ -112,6 +116,8 @@ const TokenPlugin = {
     fetchPythPriceFeedID,
     fetchTokenDetailedReport,
     fetchTokenReportSummary,
+    checkTokenSafetyAgiChainAi,
+    guardedTrade,
     burnTokensUsingSolutiofi: burnTokens,
     closeAccountsUsingSolutiofi: closeAccounts,
     mergeTokensUsingSolutiofi: mergeTokens,
@@ -141,6 +147,8 @@ const TokenPlugin = {
     claimCreatorFeeAction,
     pythFetchPriceAction,
     rugcheckAction,
+    agiChainAiTokenCheckAction,
+    guardedTradeAction,
     burnTokensUsingSolutiofiAction,
     spreadTokenUsingSolutiofiAction,
     closeAccountsUsingSolutiofiAction,
