@@ -1,6 +1,12 @@
 import type { Plugin, SolanaAgentKit } from "solana-agent-kit";
 
 // Import all actions
+// curvecheck
+import {
+  curvecheckEventsAction,
+  curvecheckRiskAction,
+} from "./curvecheck/actions/curvecheck";
+
 // dexscreener
 import getTokenDataAction from "./dexscreener/actions/getTokenData";
 
@@ -45,6 +51,10 @@ import mergeTokensUsingSolutiofiAction from "./solutiofi/actions/mergeTokens";
 import spreadTokenUsingSolutiofiAction from "./solutiofi/actions/spreadToken";
 
 // Import all tools
+import {
+  fetchCurveCheckTokenEvents,
+  fetchCurveCheckTokenRisk,
+} from "./curvecheck";
 import {
   getTokenAddressFromTicker,
   getTokenDataByAddress,
@@ -112,6 +122,8 @@ const TokenPlugin = {
     fetchPythPriceFeedID,
     fetchTokenDetailedReport,
     fetchTokenReportSummary,
+    fetchCurveCheckTokenRisk,
+    fetchCurveCheckTokenEvents,
     burnTokensUsingSolutiofi: burnTokens,
     closeAccountsUsingSolutiofi: closeAccounts,
     mergeTokensUsingSolutiofi: mergeTokens,
@@ -141,6 +153,8 @@ const TokenPlugin = {
     claimCreatorFeeAction,
     pythFetchPriceAction,
     rugcheckAction,
+    curvecheckRiskAction,
+    curvecheckEventsAction,
     burnTokensUsingSolutiofiAction,
     spreadTokenUsingSolutiofiAction,
     closeAccountsUsingSolutiofiAction,
