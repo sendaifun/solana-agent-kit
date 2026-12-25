@@ -254,6 +254,20 @@ import {
   lavarageTradeHistoryAction,
 } from "./lavarage";
 
+// Import SoFinance read-only actions & tools
+import {
+  sofinanceGetPositionPerformance,
+  sofinanceGetPositionPerformanceAction,
+  sofinanceGetPositionRangeStatus,
+  sofinanceGetPositionRangeStatusAction,
+  sofinanceGetRangeApr,
+  sofinanceGetRangeAprAction,
+  sofinanceListPools,
+  sofinanceListPoolsAction,
+  sofinanceListPositions,
+  sofinanceListPositionsAction,
+} from "./sofinance";
+
 // Define and export the plugin
 const DefiPlugin = {
   name: "defi",
@@ -509,6 +523,13 @@ const DefiPlugin = {
     lavarageGetQuoteAction,
     lavarageTradeHistoryAction,
     lavarageBorrowAction,
+
+    // SoFinance read-only actions
+    sofinanceListPoolsAction,
+    sofinanceGetRangeAprAction,
+    sofinanceListPositionsAction,
+    sofinanceGetPositionRangeStatusAction,
+    sofinanceGetPositionPerformanceAction,
   ],
 
   // Initialize function
