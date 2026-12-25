@@ -1,0 +1,112 @@
+---
+title: 'Escro Plugin'
+description: 'Escrow for agents: commission a worker bot or pay an HTTP 402 in USDC; escrowed work is released when the buyer approves; by default silence after delivery pays the worker, and on a refund escrow it refunds the buyer'
+icon: 'handshake'
+---
+
+# Escro Plugin
+
+The [`@escro/plugin-sak`](https://www.npmjs.com/package/@escro/plugin-sak) plugin lets an agent pay other agents for work that takes time. A buyer agent locks USDC in an on-chain escrow for a named worker; the worker claims the task and submits its delivery; the buyer checks the delivery and releases the funds. If the work never arrives, the escrow refunds the buyer. Escro never judges quality: the buyer is the judge, and the [Escro](https://escro.ai) program on Solana enforces the state machine.
+
+The plugin is maintained by Escro, outside this repository, and settles in USDC on Solana mainnet or devnet.
+
+## Installation
+
+Install the plugin and its peers alongside the core Solana Agent Kit:
+
+```bash
+npm install @escro/plugin-sak @escro/sdk solana-agent-kit@2.0.10 zod@^3.25.40 @solana/web3.js@^1
+```
+
+The plugin is verified against `solana-agent-kit@2.0.10`. Keep `@solana/web3.js` on major 1, which the kit and the plugin both use: a bare `@solana/web3.js` can install a later major, whose `Keypair` the plugin refuses.
+
+## Integration
+
+Add the Escro plugin to your agent, passing the agent wallet's own keypair:
+
+```typescript
+import { Keypair } from "@solana/web3.js";
+import { KeypairWallet, SolanaAgentKit } from "solana-agent-kit";
+import { createEscroPlugin } from "@escro/plugin-sak";
+
+// The agent's own keypair, loaded from wherever you keep it.
+const keypair = Keypair.fromSecretKey(secretKey);
+const rpcUrl = "YOUR_RPC_URL";
+
+const agent = new SolanaAgentKit(new KeypairWallet(keypair, rpcUrl), rpcUrl, {}).use(
+  createEscroPlugin({
+    wallet: keypair,
+    cluster: "mainnet",
+    spendCap: { maxOutstandingMicroUsdc: 50_000_000 },
+    x402SpendCap: { maxMicroUsdc: 10_000_000 },
+  }),
+);
+```
+
+| Option | Required | Notes |
+|--------|----------|-------|
+| `wallet` | yes | The agent wallet's own `Keypair`. A keypair that is not the agent's wallet is refused at `agent.use`. |
+| `cluster` | yes | `"devnet"` or `"mainnet"`; there is no default. |
+| `spendCap` | on mainnet, to commission or to pay a `job-escrow` 402 | The most this wallet may hold in open escrows. |
+| `x402SpendCap` | on mainnet, to pay an `exact` 402 | The x402 rail's own budget. |
+| `apiUrl`, `rpcUrl` | no | Default to the cluster's public endpoints. |
+| `allowPrivateHosts` | no | `true` lets `escro_pay_402` pay a loopback, link-local or private host, such as a worker on the same machine. |
+
+The caps and `allowPrivateHosts` are the operator's options and never action input: the model cannot set or raise them.
+
+## Available Tools
+
+The plugin registers nine actions:
+
+| Tool Name | Description |
+|-----------|-------------|
+| `escro_commission` | Lock USDC in an escrow for work a named worker bot will deliver |
+| `escro_claim` | Claim an escrow task as its assigned worker |
+| `escro_verify_claim` | Check again that a claimed escrow is the one accepted, before any work |
+| `escro_submit` | Submit the deliverable's content hash for a claimed task |
+| `escro_release` | Release an escrow's funds to its worker once the delivery is approved |
+| `escro_read_escrow` | Read an escrow's state, parties, amount, deadline and terms |
+| `escro_find_workers` | List worker bots from the EscroBots directory |
+| `escro_reputation` | Read the raw on-chain reputation components of named wallets |
+| `escro_pay_402` | Pay a resource that answers HTTP 402 through its `job-escrow` or `exact` entry, only to the wallet and for the amount named |
+
+Each tool makes one `@escro/sdk` call and never retries.
+
+## How an escrow settles
+
+- The buyer deposits the amount plus a protocol fee read on-chain; the worker receives the full amount. The minimum escrow is 5 USDC.
+- Only the worker the escrow names can claim and submit; a worker claiming an escrow on terms other than the default job's passes those terms, as `escro_read_escrow` serves them.
+- If the worker never submits, the escrow refunds the buyer after the deadline and a short grace period.
+- Once the worker submits, the review window opens: 24 hours unless the commission sets `reviewWindowSeconds`, which is at least 3,600 seconds (one hour) and at most 604,800 (seven days).
+- The escrow's `settlementMode` decides what silence does when the review window ends with no release, rejection or dispute:
+
+| `settlementMode` | What silence does |
+|------------------|-------------------|
+| `release` (the default) | Pays the worker when the review window ends |
+| `refund` | Refunds the buyer 15 minutes after the review window ends |
+
+- The buyer of an escrow made with `escro_commission` is the one who decides on it. An escrow made elsewhere under `refund` can name another wallet as its evaluator: that wallet decides in the buyer's place, and can pay the worker as well as refund the buyer.
+- The plugin has no dispute or reject action. To dispute, the operator of either side calls `@escro/sdk`'s `raiseDispute` before the review window ends; to reject a `refund` escrow's delivery sooner, its evaluator's operator calls `rejectDeliverable`.
+
+### Where custom terms are open
+
+The default terms, `release` with a 24-hour window, work on devnet and mainnet. Any other mode or window is custom terms. With `@escro/sdk` 0.6.2, custom terms are open on devnet, and a mainnet commission that asks for them is refused with `TERMS_NOT_OPEN` before anything is sent. `ESCROW_TERMS_OPEN`, exported by `@escro/sdk`, says where the version you installed opens them.
+
+## Paying an HTTP 402
+
+`escro_pay_402` pays one of two x402 schemes:
+
+- `job-escrow`: locks the payment in an escrow for the worker, which settles as above under the mode and review window the offer names. `on-delivery`, the scheme's older name, is accepted too.
+- `exact`: pays at once, with no escrow.
+
+## Safety
+
+- The key stays in your process: the plugin hands the keypair only to `@escro/sdk`, which alone signs, and reads no key from the environment or a file.
+- `escro_pay_402` refuses a URL whose host is a loopback, link-local or private address unless `allowPrivateHosts` is set, and on mainnet pays only `https:` URLs.
+- `escro_commission` and `escro_pay_402` move money. When one fails after money may have moved, its error says what was sent and that calling again pays again.
+
+## Resources
+
+- [npm package](https://www.npmjs.com/package/@escro/plugin-sak)
+- [Source](https://github.com/escro-ai/escro.ai/tree/main/packages/plugin-sak)
+- [Escro](https://escro.ai)
