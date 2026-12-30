@@ -2,6 +2,7 @@ import { SolanaAgentKit } from "@/agent";
 import { Action } from "@/types/action";
 import { Tool as OpenAITool, tool } from "@openai/agents";
 import { executeAction } from "../utils/actionExecutor";
+import { limitActions } from "../utils/limitActions";
 import { zodToOpenAITool } from "./utils";
 
 export function createOpenAITools(
@@ -10,13 +11,7 @@ export function createOpenAITools(
 ) {
   const tools: OpenAITool[] = [];
 
-  if (actions.length > 128) {
-    console.warn(
-      `Too many actions provided. Only a maximum of 128 actions allowed. You provided ${actions.length}, the last ${actions.length - 128} will be ignored.`,
-    );
-  }
-
-  for (const [_index, action] of actions.slice(0, 127).entries()) {
+  for (const action of limitActions(actions)) {
     tools.push(
       tool({
         name: action.name,
