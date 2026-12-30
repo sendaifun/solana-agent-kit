@@ -52,37 +52,28 @@ export interface OpenAITool {
  * Recursively maps a Zod type to its corresponding JSON schema property.
  */
 function mapZodTypeToJsonSchema(zodType: ZodTypeAny): JSONSchemaProperty {
-  // --- Part 1: Handle nullability ---
-  // Check if the type is nullable BEFORE unwrapping other types
-  const isNullable = zodType instanceof z.ZodNullable;
-  let coreType = isNullable ? zodType._def.innerType : zodType;
-
-  // --- Part 2: Unwrap optional, default, and effect types ---
+  // Nullable can appear on either side of an optional or default wrapper.
+  let isNullable = false;
+  let coreType = zodType;
   while (
+    coreType instanceof z.ZodNullable ||
     coreType instanceof z.ZodOptional ||
     coreType instanceof z.ZodDefault ||
     coreType instanceof z.ZodEffects
   ) {
+    if (coreType instanceof z.ZodNullable) {
+      isNullable = true;
+    }
     coreType =
       coreType instanceof z.ZodEffects
         ? coreType._def.schema
         : coreType._def.innerType;
   }
 
-  // --- Part 3: Map the core Zod type to a JSON Schema type ---
   const typeName = coreType._def.typeName;
   const jsonSchema: JSONSchemaProperty = { type: "string" }; // Default
 
   switch (typeName) {
-    case "ZodNullable":
-      // Nullable types are treated as the core type, but can be null
-      jsonSchema.type = mapZodTypeToJsonSchema(coreType._def.innerType).type;
-      if (!jsonSchema.enum) {
-        jsonSchema.enum = [""];
-      } else {
-        jsonSchema.enum.push("");
-      }
-      break;
     case "ZodString":
       jsonSchema.type = "string";
       break;
@@ -127,20 +118,16 @@ function mapZodTypeToJsonSchema(zodType: ZodTypeAny): JSONSchemaProperty {
       throw new Error(`Unsupported Zod type: ${typeName}`);
   }
 
-  // --- Part 4: Add description and finalize nullability ---
   if (coreType.description) {
     jsonSchema.description = coreType.description;
   }
 
   if (isNullable) {
-    // For enums, add 'null' to the list of possible values
-    if (jsonSchema.enum) {
-      if (!jsonSchema.enum.includes(null)) {
-        jsonSchema.enum.push(null);
-      }
+    // Both constraints must accept null. The enum array may belong to Zod.
+    if (jsonSchema.enum && !jsonSchema.enum.includes(null)) {
+      jsonSchema.enum = [...jsonSchema.enum, null];
     }
-    // For other types, represent as a union type, e.g., ["string", "null"]
-    else if (typeof jsonSchema.type === "string") {
+    if (typeof jsonSchema.type === "string") {
       jsonSchema.type = [jsonSchema.type, "null"];
     }
   }
