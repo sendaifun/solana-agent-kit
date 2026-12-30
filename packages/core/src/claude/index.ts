@@ -2,6 +2,7 @@ import { tool } from "@anthropic-ai/claude-agent-sdk";
 import type { SolanaAgentKit } from "../agent";
 import type { Action } from "../types/action";
 import { executeAction } from "../utils/actionExecutor";
+import { limitActions } from "../utils/limitActions";
 import { extractZodShape } from "./utils";
 
 /**
@@ -43,15 +44,9 @@ export function createClaudeTools(
   solanaAgentKit: SolanaAgentKit,
   actions: Action[],
 ) {
-  if (actions.length > 128) {
-    console.warn(
-      `Too many actions provided. Only a maximum of 128 actions allowed. You provided ${actions.length}, the last ${actions.length - 128} will be ignored.`,
-    );
-  }
-
   const tools = [];
 
-  for (const action of actions.slice(0, 127)) {
+  for (const action of limitActions(actions)) {
     // Build description matching vercel-ai pattern
     const description = `
       ${action.description}

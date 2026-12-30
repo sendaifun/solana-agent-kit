@@ -1,19 +1,14 @@
 import { tool } from "@langchain/core/tools";
 import { SolanaAgentKit } from "../agent";
 import { Action } from "../types";
+import { limitActions } from "../utils/limitActions";
 import { transformToZodObject } from "../utils/zod";
 
 export function createLangchainTools(
   solanaAgentKit: SolanaAgentKit,
   actions: Action[],
 ) {
-  if (actions.length > 128) {
-    console.warn(
-      `Too many actions provided. Only a maximum of 128 actions allowed. You provided ${actions.length}, the last ${actions.length - 128} will be ignored.`,
-    );
-  }
-
-  const tools = actions.slice(0, 127).map((action) => {
+  const tools = limitActions(actions).map((action) => {
     //@ts-ignore - type instantiation is not recognized by TypeScript, but it works at runtime
     const toolInstance = tool(
       async (inputs) =>
